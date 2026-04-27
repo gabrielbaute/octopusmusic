@@ -1,9 +1,10 @@
 import json
 import logging
+from uuid import UUID
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Dict, List, Any
 
-from app.models import AlbumMetadata
+from app.models import AlbumMetadata, TrackMetadata
 from app.services.music_brainz_api_service import MusicBrainzService
 
 class MetadataEnricherService:
@@ -57,6 +58,69 @@ class MetadataEnricherService:
             self.logger.error(f"Error al leer archivo JSON: {e}")
             return None
 
+    def _validate_tracks(self, local_tracks: List[TrackMetadata], official_tracks: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """
+        Valida y empareja tracks locales con oficiales para obtener MBIDs y corregir disc_numbers.
+
+        Args:
+            local_tracks (List[TrackMetadata]): Lista de tracks locales.
+            official_tracks (List[Dict[str, Any]]): Lista de tracks oficiales.
+
+        Returns:
+            Dict[str, Any]: Un diccionario con los resultados de la validación.
+        """
+        # Mapeamos por posición
+        official_map = {int(t["position"]): t for t in official_tracks}
+        
+        results = {
+            "is_perfect": True,
+            "matches": {}, 
+            "errors": []
+        }
+
+        found_positions = set()
+
+        for local in local_tracks:
+            l_pos = local.track_number[0]
+            
+            if l_pos in official_map:
+                official = official_map[l_pos]
+                
+                # 1. Extraer el UUID limpio de 'recording_id'
+                raw_id = official.get("recording_id", "")
+                clean_id = str(raw_id).replace('UUID("', '').replace('")', '') if raw_id else None
+                
+                # 2. Comparar duración (MB viene en milisegundos)
+                mb_dur = (official.get("length") or 0) / 1000
+                diff = abs(local.duration - mb_dur)
+                
+                # Un margen un poco más amplio por si acaso
+                if diff <= 15: 
+                    found_positions.add(l_pos)
+                    results["matches"][l_pos] = {
+                        "recording_id": UUID(clean_id),
+                        "disc_number": official.get("disc_number", 1) 
+                    }
+                else:
+                    results["errors"].append(f"Track {l_pos}: Diferencia de duración excesiva ({round(diff, 2)}s)")
+                    results["is_perfect"] = False
+            else:
+                results["errors"].append(f"Posición {l_pos} no encontrada en MusicBrainz")
+                results["is_perfect"] = False
+
+        # Verificar si falta algún track oficial
+        for pos in official_map:
+            if pos not in found_positions:
+                results["is_perfect"] = False
+                results["errors"].append(f"Track oficial {pos} no encontrado en archivos locales")
+
+        # Log de errores centralizado
+        if results["errors"]:
+            for err in results["errors"]:
+                self.logger.warning(f"  ⚠ {err}")
+
+        return results
+
     async def enrich_album_json(self, album_dir: Path):
         """
         Busca un archivo de metadata.json en el directorio suministrado y trata de enriquecerlo con metadatos desde MusicBrainz.
@@ -65,46 +129,40 @@ class MetadataEnricherService:
             album_dir (Path): Ruta al directorio del álbum.
         """
         json_path: Path = album_dir / "metadata.json"
-
-        # 1. Leer el JSON actual y convertirlo a modelo Pydantic
         album = self._load_json_data(album_dir)
 
-        # Si ya está verificado o ya tiene MBIDs, podemos saltarlo o forzarlo
-        if album.mbid_group and album.verified:
+        if not album or (album.mbid_group and album.verified):
             return 
 
-        # 2. Buscar en MusicBrainz usando los datos del JSON
-        # Usamos el primer artista del álbum para la búsqueda
         artist_name = album.artists[0].name if album.artists else "Unknown"
         self.logger.info(f"Enriqueciendo: {artist_name} - {album.title}...")
 
         mb_data = await self.mb_service.search_release_group(artist_name, album.title)
         
         if mb_data:
-            # 3. Extraer y validar con tu nuevo método
             enriched_info = self.mb_service.extract_metadata_from_mb(mb_data)
-            
-            # 4. Actualizar el modelo Pydantic
             album.mbid_group = enriched_info["mbid_group"]
             album.mbid_release = enriched_info["mbid_release"]
-            
-            # Actualizar MBIDs de artistas si coinciden los nombres
-            for artist in album.artists:
-                if artist.name.lower() == enriched_info["artist_name"].lower():
-                    artist.mbid = enriched_info["artist_mbid"]
 
-            # Si el JSON no tiene género y MB sí, lo agregamos
-            if not album.genre and enriched_info["genres"]:
-                album.genre = enriched_info["genres"][0]
-
-            # 5. (Opcional) Obtener los tracks oficiales para validación
             if album.mbid_release:
                 official_tracks = await self.mb_service.get_release_tracks(album.mbid_release)
-                # Aquí podrías comparar album.tracks con official_tracks
-                # Por ahora, marquemos que fue enriquecido
-                album.verified = True 
+                if official_tracks:
+                    validation = self._validate_tracks(album.tracks, official_tracks)
+                                    
+                    for local_track in album.tracks:
+                        l_pos = local_track.track_number[0]
+                        if l_pos in validation["matches"]:
+                            match_data = validation["matches"][l_pos]
+                            # Asignamos el ID de MusicBrainz al track
+                            local_track.id = match_data["recording_id"]
+                            # Corregimos el disc_number (manteniendo el formato tupla)
+                            real_disc = match_data["disc_number"]
+                            local_track.disc_number = (real_disc, real_disc) # O el total si lo tuvieras
 
-            # 6. Guardar el JSON actualizado
+                    album.verified = validation["is_perfect"]
+                    if album.verified:
+                        self.logger.info(f"✓ {album.title} verificado e ID's de tracks asignados.")
+
             self._save_json_data(album, json_path)
             
             self.logger.info(f"✓ {album.title} actualizado correctamente.")
