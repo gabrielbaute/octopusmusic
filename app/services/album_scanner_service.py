@@ -60,6 +60,26 @@ class AlbumScannerService:
             self.logger.error(f"Error al obtener directorios de álbumes: {e}")
             return None
 
+    def _get_id3_text(self, frame_id: str, audio: MP3) -> List[str]:
+        """
+        Helper para extraer texto de marcos ID3.
+
+        Args:
+            frame_id (str): ID del marco a extraer.
+            audio (MP3): Objeto de audio MP3.
+
+        Returns:
+            List[str]: Lista de textos extraídos.
+        """
+        frame = audio.tags.getall(frame_id)
+        if not frame:
+            return []
+        # ID3 puede tener múltiples valores en un mismo marco o múltiples marcos
+        results = []
+        for f in frame:
+            results.extend(f.text)
+        return results
+
     def _read_mp3_tags(self, file_path: Path) -> Optional[TrackMetadata]:
         """
         Lee un archivo de audio .mp3 y obtiene sus metadatos ID3.
@@ -72,50 +92,40 @@ class AlbumScannerService:
         """
         try:
             audio = MP3(file_path, ID3=ID3)
-            
-            # Helper para extraer texto de marcos ID3
-            def get_id3_text(frame_id: str) -> List[str]:
-                frame = audio.tags.getall(frame_id)
-                if not frame:
-                    return []
-                # ID3 puede tener múltiples valores en un mismo marco o múltiples marcos
-                results = []
-                for f in frame:
-                    results.extend(f.text)
-                return results
 
             # En ID3, los géneros a veces vienen como '(13)Pop' o 'Pop;Rock'
-            raw_genres = get_id3_text("TCON")
-            raw_artists = get_id3_text("TPE1") # Artista del track
-            raw_album_artists = get_id3_text("TPE2") # Artista del álbum
+            raw_genres = self._get_id3_text("TCON", audio)
+            raw_artists = self._get_id3_text("TPE1", audio) # Artista del track
+            raw_album_artists = self._get_id3_text("TPE2", audio) # Artista del álbum
             
             # El año puede estar en TDRC (Recording time) o TYER (Year, en ID3v2.3)
-            year_text = get_id3_text("TDRC") or get_id3_text("TYER")
+            year_text = self._get_id3_text("TDRC", audio) or self._get_id3_text("TYER", audio)
             year = int(str(year_text[0])[:4]) if year_text else 0
 
             # Track number (TRCK) suele ser "1/12"
-            trkn_text = get_id3_text("TRCK")
+            trkn_text = self._get_id3_text("TRCK", audio)
             track_num = (0, 0)
             if trkn_text:
                 parts = trkn_text[0].split('/')
                 track_num = (int(parts[0]), int(parts[1])) if len(parts) > 1 else (int(parts[0]), 0)
 
             # Disc number (TPOS) suele ser "1/2"
-            disc_text = get_id3_text("TPOS")
+            disc_text = self._get_id3_text("TPOS", audio)
             disc_num = (1, 1)
             if disc_text:
                 parts = disc_text[0].split('/')
                 disc_num = (int(parts[0]), int(parts[1])) if len(parts) > 1 else (int(parts[0]), 0)
 
             return TrackMetadata(
-                track_title=get_id3_text("TIT2")[0] if get_id3_text("TIT2") else file_path.stem,
-                album=get_id3_text("TALB")[0] if get_id3_text("TALB") else "Unknown Album",
+                track_title=self._get_id3_text("TIT2", audio)[0] if self._get_id3_text("TIT2", audio) else file_path.stem,
+                album=self._get_id3_text("TALB", audio)[0] if self._get_id3_text("TALB", audio) else "Unknown Album",
                 artists=self._split_metadata_list(raw_artists),
                 album_artists=self._split_metadata_list(raw_album_artists),
                 genres=self._split_metadata_list(raw_genres),
                 year=year,
                 track_number=track_num,
                 disc_number=disc_num,
+                duration=float(audio.info.length),
                 file_name=file_path.name,
                 file_size=file_path.stat().st_size
             )
@@ -135,8 +145,8 @@ class AlbumScannerService:
         """
         try:
             audio = MP4(file_path)
+            duration_secs = getattr(audio.info, 'length', 0.0)
             get_tag = lambda key: audio.get(key, [None])[0]
-            get_list = lambda key: audio.get(key, [])
 
             raw_genres = audio.get("\u00a9gen", [])
             raw_artists = audio.get("\u00a9ART", [])
@@ -151,6 +161,7 @@ class AlbumScannerService:
                 year=int(str(get_tag("\u00a9day"))[:4]) if get_tag("\u00a9day") else 0,
                 track_number=audio.get('trkn', [(0, 0)])[0],
                 disc_number=audio.get('disk', [(0, 0)])[0],
+                duration=duration_secs,
                 file_name=file_path.name,
                 file_size=file_path.stat().st_size
             )
