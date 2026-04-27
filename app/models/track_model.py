@@ -19,6 +19,7 @@ class TrackMetadata(BaseModel):
         disc_number (Tuple[int, int]): Número del disco al que pertenece la canción.
         lyrics (Optional[str]): Letras de la canción.
         tempo (Optional[int]): Ritmo de la canción (BPM)
+        duration (float): Duración de la canción.
         file_name (Path): Nombre del archivo de la canción.
         file_size (int): Tamaño del archivo de la canción.
     """
@@ -33,6 +34,7 @@ class TrackMetadata(BaseModel):
     disc_number: Optional[Tuple[int, int]] = None
     lyrics: Optional[str] = None
     tempo: Optional[int] = None
+    duration: float
     file_name: Path
     file_size: int
 
