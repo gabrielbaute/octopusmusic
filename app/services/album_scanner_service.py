@@ -336,6 +336,10 @@ class AlbumScannerService:
             for album_dir in albums_directories:
                 album_year, album_title, tracks = self._scan_album_directory(album_dir)
                 artis_metadata = self._extract_unique_artists(tracks)
+                
+                if not album_title and album_year and tracks:
+                    self.logger.warning(f"No se pudo extraer título del álbum para {album_dir.name}, usando nombre de carpeta como fallback.")
+                    pass
 
                 try:
                     album_metadata = AlbumMetadata(
