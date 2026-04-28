@@ -255,6 +255,11 @@ class AlbumScannerService:
         Returns:
             Tuple[Optional[int], Optional[str], List[TrackMetadata]]: Tupla que contiene el año del disco, el nombre del disco y una lista de metadatos de todos tracks encontrados en el album.
         """
+        metadata_file: Path = album_dir / "metadata.json"
+        if metadata_file.exists():
+            self.logger.info(f"Album ya procesado: {album_dir.name}")
+            return None, None, []
+        
         tracks = self._analyze_album_tracks(album_dir)
         if not tracks:
             return None, None, []
@@ -331,8 +336,6 @@ class AlbumScannerService:
             for album_dir in albums_directories:
                 album_year, album_title, tracks = self._scan_album_directory(album_dir)
                 artis_metadata = self._extract_unique_artists(tracks)
-
-
 
                 try:
                     album_metadata = AlbumMetadata(
