@@ -4,6 +4,7 @@ from uuid import UUID
 from pathlib import Path
 from typing import Optional, Dict, List, Any
 
+from app.enums.release_type_enum import ReleaseType
 from app.models import AlbumMetadata, TrackMetadata
 from app.services.music_brainz_api_service import MusicBrainzService
 
@@ -143,6 +144,7 @@ class MetadataEnricherService:
             enriched_info = self.mb_service.extract_metadata_from_mb(mb_data)
             album.mbid_group = enriched_info["mbid_group"]
             album.mbid_release = enriched_info["mbid_release"]
+            album.release_type = ReleaseType.map_to_release_type(enriched_info["type"])
 
             if album.mbid_release:
                 official_tracks = await self.mb_service.get_release_tracks(album.mbid_release)
