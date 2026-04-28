@@ -1,0 +1,48 @@
+from pathlib import Path
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.settings.app_version import __version__
+
+class Settings(BaseSettings):
+    """
+    Configuración centralizada de OctopusMusic.
+    """
+    # ------------ APP INFO ------------
+    APP_NAME: str = "OctopusMusic"
+    APP_VERSION: str = __version__
+
+    # ------------ DIRECTORIOS ------------
+    HOME_DIR: Path = Field(default_factory=lambda: Path.home() / f".{Settings.APP_NAME.lower()}")
+    DATA_DIR: Path = HOME_DIR / "data"
+    LOGS_DIR: Path = HOME_DIR / "logs"
+    INSTANCE_DIR: Path = HOME_DIR / "instance"
+    SETTINGS_DIR: Path = HOME_DIR / "settings"
+
+    # ------------ API ------------ 
+    API_HOST: str = "127.0.0.1"
+    API_PORT: int = 8000
+    API_RELOAD: bool = False
+    API_LOG_LEVEL: str = "info"
+
+    # ------------ DATABASE ------------
+    DATABASE_URL: str = str(f"sqlite+aiosqlite:///{INSTANCE_DIR / 'octopusmusic.db'}")
+    DATABASE_ECHO: bool = False
+    DATABASE_POOL_SIZE: int = 5
+    DATABASE_POOL_RECYCLE: int = 3600
+    DATABASE_POOL_TIMEOUT: int = 30
+    DATABASE_POOL_PRE_PING: bool = True
+
+    # ------------ SEGURIDAD ------------
+    SECRET_KEY: str = "placeholder-dev-key"
+    SECURITY_PASSWORD_SALT: str = "placeholder-salt"
+    JWT_SECRET_KEY: str = "placeholder-jwt-key"
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    REFRESH_TOKEN_EXPIRE_MINUTES: int = 10080
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore"
+    )
