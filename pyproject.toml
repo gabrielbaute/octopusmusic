@@ -1,11 +1,14 @@
 [project]
-name = "json-build"
+name = "OctopusMusic"
 version = "0.0.0"
 description = "A very lightweight music streaming server based on Python"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "aiosqlite>=0.22.1",
     "httpx>=0.28.1",
     "mutagen>=1.47.0",
     "pydantic>=2.13.3",
+    "sqlalchemy>=2.0.49",
+    "sqlmodel>=0.0.38",
 ]
