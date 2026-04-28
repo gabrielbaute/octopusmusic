@@ -6,6 +6,7 @@ if TYPE_CHECKING:
     from app.database.models.artist_sql_model import ArtistSQLModel
     from app.database.models.track_sql_model import TrackSQLModel
     from app.database.models.asociation_tables import AlbumArtistLink
+    from app.enums.release_type_enum import ReleaseType
 
 class AlbumSQLModel(SQLModel, table=True):
     """
@@ -16,7 +17,7 @@ class AlbumSQLModel(SQLModel, table=True):
         mbid_group (UUID): Identificador único del grupo al que pertenece el album en MusicBrainz.
         title (str): Título del album.
         release_year (int): Año de lanzamiento del album.
-        release_type (str): Tipo de lanzamiento del album (single, EP, etc).
+        release_type (ReleaseType): Tipo de lanzamiento del album (single, EP, etc).
         edition (str): Edición del album.
         cover_path (str): Ruta al archivo físico de la carátula del album.
         genre (List[str]): Géneros del album.
@@ -28,7 +29,7 @@ class AlbumSQLModel(SQLModel, table=True):
     mbid_group: Optional[UUID] = Field(index=True)
     title: str = Field(index=True)
     release_year: int
-    release_type: Optional[str] = None
+    release_type: Optional[ReleaseType] = None
     edition: Optional[str] = None
     cover_path: Optional[str] = None # Ruta local a la carátula redimensionada
     genre: List[str] = []

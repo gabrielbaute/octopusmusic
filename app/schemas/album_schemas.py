@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.schemas.artist_schemas import ArtistResponse
 from app.schemas.track_schemas import TrackResponse
+from app.enums.release_type_enum import ReleaseType
 
 class AlbumResponse(BaseModel):
     """
@@ -14,6 +15,7 @@ class AlbumResponse(BaseModel):
         mbid_group (UUID): Identificador único del grupo al que pertenece el album en MusicBrainz.
         title (str): Título del album.
         release_year (int): Año de lanzamiento del album.
+        release_type (ReleaseType): Tipo de lanzamiento del album (single, EP, etc).
         edition (str): Edición del album.
         cover_url (str): URL de la carátula del album.
         genre (List[str]): Géneros del album.
@@ -25,6 +27,7 @@ class AlbumResponse(BaseModel):
     mbid_group: Optional[UUID] = None
     title: str
     release_year: int
+    release_type: Optional[ReleaseType] = None
     edition: Optional[str] = None
     cover_url: Optional[str] = None
     genre: Optional[List[str]] = None
@@ -44,6 +47,7 @@ class AlbumCreate(BaseModel):
         mbid_group (UUID): Identificador único del grupo al que pertenece el album en MusicBrainz.
         title (str): Título del album.
         release_year (int): Año de lanzamiento del album.
+        release_type (ReleaseType): Tipo de lanzamiento del album (single, EP, etc).
         edition (str): Edición del album.
         cover_url (str): URL de la carátula del album.
         genre (List[str]): Géneros del album.
@@ -51,6 +55,7 @@ class AlbumCreate(BaseModel):
     mbid_group: Optional[UUID] = None
     title: str
     release_year: int
+    release_type: Optional[ReleaseType] = None
     edition: Optional[str] = None
     cover_url: Optional[str] = None
     genre: Optional[List[str]] = None
@@ -63,6 +68,7 @@ class AlbumUpdate(BaseModel):
         mbid_group (UUID): Identificador único del grupo al que pertenece el album en MusicBrainz.
         title (str): Título del album.
         release_year (int): Año de lanzamiento del album.
+        release_type (ReleaseType): Tipo de lanzamiento del album (single, EP, etc).
         edition (str): Edición del album.
         cover_url (str): URL de la carátula del album.
         genre (List[str]): Géneros del album.
@@ -71,6 +77,7 @@ class AlbumUpdate(BaseModel):
     mbid_group: Optional[UUID] = None
     title: Optional[str] = None
     release_year: Optional[int] = None
+    release_type: Optional[ReleaseType] = None
     edition: Optional[str] = None
     cover_url: Optional[str] = None
     genre: Optional[List[str]] = None
