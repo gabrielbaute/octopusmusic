@@ -1,3 +1,4 @@
+from app.services.security_service import SecurityService
 from app.services.album_scanner_service import AlbumScannerService
 from app.services.music_brainz_api_service import MusicBrainzService
 from app.services.metadata_enricher_service import MetadataEnricherService
