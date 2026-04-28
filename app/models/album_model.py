@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.models.artist_model import ArtistMetadata
 from app.models.track_model import TrackMetadata
+from app.enums.release_type_enum import ReleaseType
 
 class AlbumMetadata(BaseModel):
     """
@@ -25,6 +26,7 @@ class AlbumMetadata(BaseModel):
     mbid_release: Optional[UUID] = None
     edition: Optional[str] = None
     release_year: int
+    release_type: Optional[ReleaseType] = None
     genre: Optional[str] = None
     artists: List[ArtistMetadata]
     tracks: List[TrackMetadata]
