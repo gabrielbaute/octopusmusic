@@ -6,7 +6,8 @@ class UserRole(StrEnum):
     Enum de roles de usuario.
 
     Attributes:
-
+        USER (str): Rol de usuario.
+        ADMIN (str): Rol de administrador.
     """
     USER = "user"
     ADMIN = "admin"
