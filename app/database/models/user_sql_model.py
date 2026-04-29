@@ -1,4 +1,4 @@
-from uuid import UUID
+from uuid import UUID, uuid4
 from datetime import datetime
 from typing import Optional, List, TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel
@@ -23,7 +23,7 @@ class UserSQLModel(SQLModel, table=True):
     """
     __tablename__ = "user"
     
-    id: Optional[int] = Field(default=None, primary_key=True)
+    id: Optional[int] = Field(default_factory=uuid4, primary_key=True)
     username: str = Field(index=True)
     password_hash: str
     email: str

@@ -1,4 +1,4 @@
-from uuid import UUID
+from uuid import UUID, uuid4
 from typing import List, Optional, TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel
 
@@ -6,6 +6,7 @@ if TYPE_CHECKING:
     from app.database.models.artist_sql_model import ArtistSQLModel
     from app.database.models.album_sql_model import AlbumSQLModel
     from app.database.models.asociation_tables import TrackArtistLink
+    from app.database.models.scrobble_sql_model import ScrobbleSQLModel
 
 class TrackSQLModel(SQLModel, table=True):
     """
@@ -13,7 +14,7 @@ class TrackSQLModel(SQLModel, table=True):
 
     Attributes:
         id (UUID): Identificador único del track en la base de datos.
-        mb_id (UUID): Identificador único del track en MusicBrainz.
+        mb_id (UUID): Identificador único del track en MusicBrainz (Recording ID).
         title (str): Título del track.
         track_number (int): Número de la pista en el álbum.
         disc_number (int): Número del disco al que pertenece la pista.
@@ -26,13 +27,13 @@ class TrackSQLModel(SQLModel, table=True):
     """
     __tablename__ = "track"
     
-    id: UUID = Field(primary_key=True)
-    mb_id: Optional[UUID] = None # recording_id de MB
+    id: UUID = Field(default_factory=uuid4, primary_key=True)
+    mb_id: Optional[UUID] = None
     title: str = Field(index=True)
     track_number: int
     disc_number: int = Field(default=1)
-    duration: float  # En segundos
-    file_path: str   # Ruta absoluta o relativa al archivo físico
+    duration: float
+    file_path: str
     file_size: int
     bitrate: Optional[int] = None
     lyrics: Optional[str] = None
@@ -42,3 +43,4 @@ class TrackSQLModel(SQLModel, table=True):
     album_id: UUID = Field(foreign_key="album.id")
     album: AlbumSQLModel = Relationship(back_populates="tracks")
     artists: List[ArtistSQLModel] = Relationship(back_populates="tracks", link_model=TrackArtistLink)
+    scrobbles: List["ScrobbleSQLModel"] = Relationship(back_populates="track")

@@ -1,4 +1,4 @@
-from uuid import UUID
+from uuid import UUID, uuid4
 from typing import List, Optional, TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel
 
@@ -14,7 +14,7 @@ class ArtistSQLModel(SQLModel, table=True):
     
     Attributes:
         id (UUID): Identificador único del artista en la base de datos.
-        mb_id (UUID): Identificador único del artista en MusicBrainz.
+        mb_id (UUID): Identificador único del artista en MusicBrainz (Artist ID).
         name (str): Nombre del artista.
         biography (str): Biografía del artista.
         image_url (str): URL de la imagen del artista.
@@ -22,7 +22,7 @@ class ArtistSQLModel(SQLModel, table=True):
     """
     __tablename__ = "artist"
     
-    id: UUID = Field(primary_key=True)
+    id: UUID = Field(default_factory=uuid4, primary_key=True)
     mb_id: Optional[UUID] = None
     name: str = Field(index=True)
     biography: Optional[str] = None

@@ -1,4 +1,4 @@
-from uuid import UUID
+from uuid import UUID, uuid4
 from typing import List, Optional, TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel
 
@@ -25,13 +25,13 @@ class AlbumSQLModel(SQLModel, table=True):
     """
     __tablename__ = "album"
     
-    id: UUID = Field(primary_key=True)
+    id: UUID = Field(default_factory=uuid4, primary_key=True)
     mbid_group: Optional[UUID] = Field(index=True)
     title: str = Field(index=True)
     release_year: int
     release_type: Optional[ReleaseType] = None
     edition: Optional[str] = None
-    cover_path: Optional[str] = None # Ruta local a la carátula redimensionada
+    cover_path: Optional[str] = None
     genre: List[str] = []
     verified: bool = Field(default=False)
     
