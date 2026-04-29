@@ -16,6 +16,7 @@ class ScrobbleSQLModel(SQLModel, table=True):
     Attributes:
         id (UUID): Identificador único del scrobble en la base de datos.
         track_id (UUID): Identificador único del track asociado al scrobble.
+        user_id (Optional[UUID]): Identificador único del usuario asociado al scrobble.
         played_at (datetime): Fecha y hora en la que se reprodujo el track.
         completed (bool): Indicador si la pista ha sido completada.
         playback_duration (Optional[int]): Duración de la reproducción en segundos.
@@ -23,14 +24,13 @@ class ScrobbleSQLModel(SQLModel, table=True):
         play_type (PlayType): Tipo de reproducción (e.g., "online", "offline").
         latitude (Optional[float]): Latitud de la ubicación de reproducción.
         longitude (Optional[float]): Longitud de la ubicación de reproducción.
-        session_id (Optional[str]): Identificador de la sesión de reproducción.
-        user_id (Optional[int]): Identificador único del usuario asociado al scrobble.
+        session_id (Optional[str]): Identificador de la sesión de reproducción.       
     """
     __tablename__ = "scrobble"
 
     id: Optional[UUID] = Field(default_factory=uuid4, primary_key=True)
     track_id: UUID = Field(foreign_key="track.id", index=True)
-    user_id: Optional[int] = Field(default=None, foreign_key="user.id", index=True)
+    user_id: Optional[UUID] = Field(default=None, foreign_key="user.id", index=True)
     played_at: datetime = Field(default_factory=datetime.utcnow, index=True)
     completed: bool = True
     playback_duration: Optional[int] = None
