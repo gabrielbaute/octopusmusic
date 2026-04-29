@@ -17,7 +17,7 @@ class ArtistSQLModel(SQLModel, table=True):
         mb_id (UUID): Identificador único del artista en MusicBrainz (Artist ID).
         name (str): Nombre del artista.
         biography (str): Biografía del artista.
-        image_url (str): URL de la imagen del artista.
+        image_path (str): Ruta de la imagen del artista.
         country (str): País de origen del artista.
     """
     __tablename__ = "artist"
@@ -26,7 +26,7 @@ class ArtistSQLModel(SQLModel, table=True):
     mb_id: Optional[UUID] = None
     name: str = Field(index=True)
     biography: Optional[str] = None
-    image_url: Optional[str] = None
+    image_path: Optional[str] = None
     country: Optional[str] = None
     
     # Relaciones
