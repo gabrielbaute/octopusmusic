@@ -12,7 +12,7 @@ class UserSQLModel(SQLModel, table=True):
     Modelo de un Usuario en la base de datos.
     
     Attributes:
-        id (int): Identificador único del usuario en la base de datos.
+        id (UUID): Identificador único del usuario en la base de datos.
         username (str): Nombre de usuario del usuario.
         password_hash (str): Contraseña hasheada del usuario.
         email (str): Dirección de correo electrónico del usuario.
@@ -20,10 +20,11 @@ class UserSQLModel(SQLModel, table=True):
         last_login (datetime): Fecha y hora del último inicio de sesión del usuario.
         is_active (bool): Indica si el usuario está activo.
         role (UserRole): Rol del usuario.
+        profile_picture_path (str): Ruta de la imagen de perfil del usuario.
     """
     __tablename__ = "user"
     
-    id: Optional[int] = Field(default_factory=uuid4, primary_key=True)
+    id: Optional[UUID] = Field(default_factory=uuid4, primary_key=True)
     username: str = Field(index=True)
     password_hash: str
     email: str
@@ -31,6 +32,7 @@ class UserSQLModel(SQLModel, table=True):
     last_login: Optional[datetime] = None
     is_active: bool = True
     role: UserRole = UserRole.USER
+    profile_picture_path: Optional[str] = None
 
     # Relaciones
     scrobbles: List["ScrobbleSQLModel"] = Relationship(back_populates="user")
