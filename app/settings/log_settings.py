@@ -77,7 +77,7 @@ class OctopusLogger:
 
         # Configuramos el logger root
         root_logger = logging.getLogger()
-        root_logger.setLevel(OctopusLogger.LEVEL_MAP.get(level, logging.INFO))
+        root_logger.setLevel(OctopusLogger.LEVEL_MAP.get(str(level), logging.INFO))
         
         # Limpiamos handlers existentes para evitar duplicados
         root_logger.handlers.clear()
