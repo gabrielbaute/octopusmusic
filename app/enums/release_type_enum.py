@@ -1,5 +1,5 @@
 from enum import StrEnum
-from typing import List
+from typing import List, Optional
 
 class ReleaseType(StrEnum):
     """
@@ -23,7 +23,7 @@ class ReleaseType(StrEnum):
         return [self.value]
 
     @staticmethod
-    def map_to_release_type(release_type_str: str) -> 'ReleaseType':
+    def map_to_release_type(release_type_str: str) -> Optional["ReleaseType"]:
         """
         Mapea una cadena de texto a un tipo de lanzamiento.
 

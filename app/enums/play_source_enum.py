@@ -1,5 +1,5 @@
 from enum import StrEnum
-from typing import List
+from typing import List, Optional
 
 class PlaySource(StrEnum):
     """
@@ -23,7 +23,7 @@ class PlaySource(StrEnum):
         return [self.value]
 
     @staticmethod
-    def map_to_play_source(play_source_str: str) -> 'PlaySource':
+    def map_to_play_source(play_source_str: str) -> Optional["PlaySource"]:
         """
         Mapea una cadena de texto a una fuente de reproducción.
 

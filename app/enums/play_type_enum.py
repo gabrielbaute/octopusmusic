@@ -1,5 +1,5 @@
 from enum import StrEnum
-from typing import List
+from typing import List, Optional
 
 class PlayType(StrEnum):
     """
@@ -19,7 +19,7 @@ class PlayType(StrEnum):
         return [self.value]
     
     @staticmethod
-    def map_to_play_type(play_type_str: str) -> 'PlayType':
+    def map_to_play_type(play_type_str: str) -> Optional["PlayType"]:
         """
         Mapea una cadena de texto a un tipo de reproducción.
 
