@@ -130,8 +130,8 @@ class SecurityService:
         """
         try:
             payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-            user_id: str = payload.get("sub")
-            token_scope: str = payload.get("scope")
+            user_id = payload.get("sub")
+            token_scope = payload.get("scope")
 
             if user_id is None or token_scope != expected_scope:
                 raise HTTPException(
@@ -140,7 +140,7 @@ class SecurityService:
                     headers={"WWW-Authenticate": "Bearer"},
                 )
             
-            return TokenData(user_id=user_id)
+            return TokenData(user_id=str(user_id))
             
         except JWTError:
             raise HTTPException(
