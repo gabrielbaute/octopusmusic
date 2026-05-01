@@ -2,7 +2,7 @@ from uuid import UUID
 from typing import Optional, List
 from pydantic import BaseModel, ConfigDict, computed_field
 
-from app.schemas.album_schemas import AlbumMinimalResponse
+from app.schemas.minimal_response_schemas import AlbumMinimalResponse
 
 class ArtistResponse(BaseModel):
     """
@@ -27,7 +27,6 @@ class ArtistResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     @computed_field
-    @property
     def image_url(self) -> Optional[str]:
         """
         Computed field para obtener la URL de la imagen del artista a partir de su ruta local.
@@ -38,19 +37,6 @@ class ArtistResponse(BaseModel):
         if self.id:
             return f"/api/v1/artists/{self.id}/image"
         return None
-
-class ArtistMinimalResponse(BaseModel):
-    """
-    Esquema de respuesta minimalista para un Artista, utilizado para relaciones.
-
-    Attributes:
-        id (UUID): Identificador único del artista.
-        name (str): Nombre del artista.
-    """
-    id: UUID
-    name: str
-
-    model_config = ConfigDict(from_attributes=True)
 
 class ArtistCreate(BaseModel):
     """

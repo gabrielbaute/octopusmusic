@@ -30,7 +30,6 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     @computed_field
-    @property
     def profile_picture_url(self) -> Optional[str]:
         """
         Computed field para obtener la URL de la imagen de perfil del usuario.

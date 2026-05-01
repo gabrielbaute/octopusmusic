@@ -2,8 +2,7 @@ from uuid import UUID
 from typing import Optional, List
 from pydantic import BaseModel, ConfigDict, computed_field
 
-from app.schemas.album_schemas import AlbumMinimalResponse
-from app.schemas.artist_schemas import ArtistMinimalResponse
+from app.schemas.minimal_response_schemas import AlbumMinimalResponse, ArtistMinimalResponse
 
 class TrackResponse(BaseModel):
     """
@@ -40,7 +39,6 @@ class TrackResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     @computed_field
-    @property
     def stream_url(self) -> str:
         """
         URL para el streaming del audio. 
@@ -48,22 +46,6 @@ class TrackResponse(BaseModel):
         """
         return f"/api/v1/tracks/{self.id}/stream"
     
-class TrackMinimalResponse(BaseModel):
-    """
-    Esquema de respuesta minimalista para un Track.
-
-    Attributes:
-        id (UUID): Identificador único del track.
-        title (str): Título del track.
-        duration (float): Duración del track en segundos.
-        play_count (int): Contador de reproducciones del track.
-    """
-    id: UUID
-    title: str
-    duration: float
-    play_count: int
-    
-    model_config = ConfigDict(from_attributes=True)
 
 class TrackCreate(BaseModel):
     """

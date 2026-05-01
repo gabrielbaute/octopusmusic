@@ -4,7 +4,7 @@ from typing import Optional, List
 from pydantic import BaseModel, ConfigDict
 
 from app.enums import PlayType, PlaySource
-from app.schemas.track_schemas import TrackMinimalResponse
+from app.schemas.minimal_response_schemas import TrackMinimalResponse
 
 class ScrobbleResponse(BaseModel):
     """

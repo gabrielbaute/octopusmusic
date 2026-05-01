@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, computed_field
 
 from app.schemas.track_schemas import TrackResponse
 from app.enums.release_type_enum import ReleaseType
-from app.schemas.artist_schemas import ArtistMinimalResponse
+from app.schemas.minimal_response_schemas import ArtistMinimalResponse
 
 class AlbumResponse(BaseModel):
     """
@@ -20,8 +20,8 @@ class AlbumResponse(BaseModel):
         genre (List[str]): Géneros del album.
         verified (bool): Indica si el album ha sido verificado.
         tracks (List[TrackResponse]): Lista de tracks asociados al album.
-        cover_url (str): URL de la carátula del album.
         track_count (int): Número de tracks asociados al album.
+        cover_url (str): URL de la carátula del album.
     """
     id: UUID
     mbid_group: Optional[UUID] = None
@@ -32,14 +32,12 @@ class AlbumResponse(BaseModel):
     edition: Optional[str] = None
     genre: List[str] = []
     verified: bool = False
-    cover_url: Optional[str] = None
     # Relaciones
     tracks: List[TrackResponse]
     
     model_config = ConfigDict(from_attributes=True)
 
     @computed_field
-    @property
     def cover_url(self) -> Optional[str]:
         """
         Computed field para obtener la URL de la carátula del album a partir de su ruta local.
@@ -50,7 +48,6 @@ class AlbumResponse(BaseModel):
         return f"/api/v1/albums/{self.id}/cover"
     
     @computed_field
-    @property
     def track_count(self) -> int:
         """
         Computed field para obtener el número de tracks asociados al album.
@@ -59,35 +56,6 @@ class AlbumResponse(BaseModel):
             int: Número de tracks asociados al album.
         """
         return len(self.tracks)
-
-class AlbumMinimalResponse(BaseModel):
-    """
-    Esquema de respuesta minimalista para un Album, utilizado para relaciones.
-
-    Attributes:
-        id (UUID): Identificador único del album.
-        title (str): Título del album.
-        release_year (int): Año de lanzamiento del album.
-        release_type (ReleaseType): Tipo de lanzamiento del album (single, EP, etc).
-        cover_url (str): URL de la carátula del album.
-    """
-    id: UUID
-    title: str
-    release_year: int
-    release_type: Optional[ReleaseType] = None
-
-    model_config = ConfigDict(from_attributes=True)
-
-    @computed_field
-    @property
-    def cover_url(self) -> Optional[str]:
-        """
-        Computed field para obtener la URL de la carátula del album a partir de su ruta local.
-
-        Returns:
-            Optional[str]: URL de la carátula del album o None si no se encuentra la ruta.
-        """
-        return f"/api/v1/albums/{self.id}/cover"
 
 
 class AlbumCreate(BaseModel):
