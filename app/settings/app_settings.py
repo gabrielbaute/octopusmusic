@@ -14,10 +14,10 @@ class Settings(BaseSettings):
 
     # ------------ DIRECTORIOS ------------
     HOME_DIR: Path = Field(default_factory=lambda: Path.home() / f".{Settings.APP_NAME.lower()}")
-    DATA_DIR: Path = HOME_DIR / "data"
-    LOGS_DIR: Path = HOME_DIR / "logs"
-    INSTANCE_DIR: Path = HOME_DIR / "instance"
-    SETTINGS_DIR: Path = HOME_DIR / "settings"
+    DATA_DIR: Path = Field(default_factory=lambda: Settings.HOME_DIR / "data")
+    LOGS_DIR: Path = Field(default_factory=lambda: Settings.HOME_DIR / "logs")
+    INSTANCE_DIR: Path = Field(default_factory=lambda: Settings.HOME_DIR / "instance")
+    SETTINGS_DIR: Path = Field(default_factory=lambda: Settings.HOME_DIR / "settings")
 
     # ------------ API ------------ 
     API_HOST: str = "127.0.0.1"
