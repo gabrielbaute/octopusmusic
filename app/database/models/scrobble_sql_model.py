@@ -3,8 +3,7 @@ from datetime import datetime
 from typing import Optional, TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel
 
-from app.enums.play_type_enum import PlayType
-from app.enums.play_source_enum import PlaySource
+from app.enums import PlayType, PlaySource
 if TYPE_CHECKING:
     from app.database.models.user_sql_model import UserSQLModel
     from app.database.models.track_sql_model import TrackSQLModel

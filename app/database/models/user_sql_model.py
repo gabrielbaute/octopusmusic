@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Optional, List, TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel
 
-from app.enums.user_role_enum import UserRole
+from app.enums import UserRole
 if TYPE_CHECKING:
     from app.database.models.scrobble_sql_model import ScrobbleSQLModel
 

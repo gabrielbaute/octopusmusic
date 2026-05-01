@@ -2,11 +2,11 @@ from uuid import UUID, uuid4
 from typing import List, Optional, TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel
 
+from app.enums import ReleaseType
 if TYPE_CHECKING:
     from app.database.models.artist_sql_model import ArtistSQLModel
     from app.database.models.track_sql_model import TrackSQLModel
     from app.database.models.asociation_tables import AlbumArtistLink
-    from app.enums.release_type_enum import ReleaseType
 
 class AlbumSQLModel(SQLModel, table=True):
     """
@@ -36,5 +36,5 @@ class AlbumSQLModel(SQLModel, table=True):
     verified: bool = Field(default=False)
     
     # Relaciones
-    artists: List[ArtistSQLModel] = Relationship(back_populates="albums", link_model=AlbumArtistLink)
-    tracks: List["TrackSQLModel"] = Relationship(back_populates="album")
+    artists: List["ArtistSQLModel"] = Relationship(back_populates="albums", link_model=AlbumArtistLink)
+    tracks: List["TrackSQLModel"] = Relationship(back_populates="album", link_model=TrackSQLModel)

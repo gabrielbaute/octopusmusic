@@ -5,7 +5,7 @@ import logging
 from sqlmodel import SQLModel
 from typing import AsyncGenerator
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 
 from app.database import models 
 from app.settings import Settings, settings
@@ -49,12 +49,12 @@ class DatabaseManager:
             connect_args={"check_same_thread": False}
         )
         
-        self.async_session_maker = sessionmaker(
+        self.async_session_maker = async_sessionmaker(
             self.engine, 
             class_=AsyncSession, 
             expire_on_commit=False
         )
-        self._initialized = True
+        self._initialized: bool = True
 
     async def init_db(self) -> None:
         """
