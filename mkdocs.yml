@@ -1,19 +1,28 @@
 site_name: OctopusMusic Source Code Documentation
 site_description: Documentación del código fuente de OctopusMusic
+repo_url: https://github.com/gabrielbaute/octopusmusic
 theme:
   name: material
+  palette: 
+    - scheme: default
+      toggle:
+        icon: material/brightness-7 
+        name: Switch to dark mode
+    - scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
 
 plugins:
   - search
   - mkdocstrings:
       handlers:
         python:
-          paths: ["."]  # Usamos comillas y lista para asegurar la ruta en Windows
+          paths: ["."]
           options:
             docstring_style: google
-            show_root_heading: true
-            show_source: true
-            # Estas dos opciones son vitales para ver todo el árbol:
+            show_category_heading: true
+            heading_level: 2
             show_submodules: true
             group_by_category: true
 
