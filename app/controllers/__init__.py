@@ -1,0 +1,1 @@
+from app.controllers.artist_controller import ArtistController
