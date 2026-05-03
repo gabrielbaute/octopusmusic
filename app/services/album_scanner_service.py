@@ -16,6 +16,17 @@ class AlbumScannerService:
     Escaner de álbumes. Genera archivos json con metadata de cada album.
     """
     def __init__(self, root_path: Union[str, Path]):
+        """
+        Inicializa el servicio con la ruta raíz donde se encuentran los artistas y álbumes.
+        
+        Args:
+            root_path (Union[str, Path]): Ruta raíz donde se encuentran los artistas y álbumes.
+        
+        Attributes:
+            logger (logging.Logger): Logger para el servicio.
+            root_path (Path): Ruta raíz.
+            exclude_path (Path): Directorio a excluir.
+        """
         self.logger = logging.getLogger(self.__class__.__name__)
         self.root_path = Path(root_path)
         self.exclude_path = Path('M:/$RECYCLE.BIN')
