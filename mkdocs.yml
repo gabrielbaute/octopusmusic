@@ -1,0 +1,31 @@
+site_name: OctopusMusic Source Code Documentation
+site_description: Documentación del código fuente de OctopusMusic
+theme:
+  name: material
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: ["."]  # Usamos comillas y lista para asegurar la ruta en Windows
+          options:
+            docstring_style: google
+            show_root_heading: true
+            show_source: true
+            # Estas dos opciones son vitales para ver todo el árbol:
+            show_submodules: true
+            group_by_category: true
+
+nav:
+  - Home: index.md
+  - Núcleo del Sistema:
+      - Configuración: settings.md
+      - Enums: enums.md
+  - Capa de Datos:
+      - Base de Datos: database.md
+      - Modelos: models.md
+      - Schemas: schemas.md
+  - Lógica de Aplicación:
+      - Controladores: controllers.md
+      - Servicios: services.md
